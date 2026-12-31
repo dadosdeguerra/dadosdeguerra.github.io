@@ -117,7 +117,7 @@ function draw(){
   $('id').textContent=end?'':'rola '+pl(nD(),'dado');
   $('rd').textContent=s.log.length?'Rodada '+s.log.length:'';
   $('play').hidden=end;$('end').hidden=!end;
-  $('go').disabled=s.a<2||busy||auto;$('auto').disabled=s.a<2||auto;$('stop').disabled=set;
+  $('go').textContent=s.log.length?'Continuar':'Atacar';$('go').disabled=s.a<2||busy||auto;$('auto').disabled=s.a<2||auto;$('stop').disabled=set;
   if(end){
     const la=s.log.reduce((t,l)=>t+l.la,0),ld=s.log.reduce((t,l)=>t+l.ld,0);
     $('et').textContent=won?'Território conquistado':s.a<2?'Ataque sem tropas':'Ataque encerrado';
