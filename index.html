@@ -11,7 +11,7 @@
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fontes/barlow-latin-500-normal.woff2)}
 @font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fontes/barlow-latin-700-normal.woff2)}
 @font-face{font-family:"Saira Stencil One";font-display:swap;src:url(fontes/saira-stencil-one-latin-400-normal.woff2)}
-:root{color-scheme:dark;--red:#a50f26;--yel:#f5b800;--ink:#1c1512;--pap:#fff6e6}
+:root{color-scheme:dark;--red:#ea3746;--yel:#f5b800;--ink:#1c1512;--pap:#fff6e6}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--ink);color:var(--pap);font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -26,7 +26,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:8px
 h1,.n,h2{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400;margin:0;line-height:1.05}
 h1{font-size:24px}
 .side{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:14px 16px}
-.atk{background:var(--red)}
+.atk{background:var(--red);color:#fff}
 .def{background:var(--yel);color:var(--ink);flex-direction:column-reverse}
 .who{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:400px}
 .who p{margin:0;line-height:1.25}.who b{display:block;font-size:22px}
@@ -36,7 +36,7 @@ h1{font-size:24px}
 .n:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .dice{display:grid;grid-template-columns:repeat(3,76px);gap:20px;min-height:76px}
 .die{width:76px;height:76px;border-radius:16px;padding:12px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;transition:opacity .2s,transform .2s;box-shadow:inset 0 3px 0 #fff6,inset 0 -6px 0 #0003,0 5px 0 #0004}
-.atk .die{background:#ec3a4c}.def .die{background:#ffe88a}
+.atk .die{background:#a50f26}.def .die{background:#ffe88a}
 .die i{width:13px;height:13px;border-radius:50%;background:currentColor;visibility:hidden}
 .die i.on{visibility:visible}
 .die.lose{opacity:.35;transform:scale(.86)}.die.extra{opacity:.6;transform:scale(.72)}
@@ -52,6 +52,7 @@ h1{font-size:24px}
 #end p{margin:8px 0 12px;text-align:center}
 .pieces{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;text-align:center}
 .pieces div{background:var(--red);border-radius:10px;padding:10px}
+.who span,.pieces span:not(.n){font-weight:700;font-size:19px}
 .pieces div.y{background:var(--yel);color:var(--ink)}
 .pieces .n{display:block;width:auto;font-size:44px}
 .pieces.one{grid-template-columns:1fr}
