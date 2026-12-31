@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="icones/apple-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
+@font-face{font-family:Barlow;font-weight:300;font-display:swap;src:url(fontes/barlow-latin-300-normal.woff2)}
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fontes/barlow-latin-500-normal.woff2)}
 @font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fontes/barlow-latin-700-normal.woff2)}
 @font-face{font-family:"Saira Stencil One";font-display:swap;src:url(fontes/saira-stencil-one-latin-400-normal.woff2)}
@@ -57,6 +58,7 @@ h1{font-size:24px}
 .pieces .n{display:block;width:auto;font-size:44px}
 .pieces.one{grid-template-columns:1fr}
 .more{padding:8px 16px 32px;max-width:520px;width:100%;margin:0 auto}
+.ver{font-weight:300;font-size:13px;opacity:.5;text-align:center}
 .more ol{padding:0;margin:0;list-style:none}
 .more li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #4a3c35;font-variant-numeric:tabular-nums}
 summary{min-height:44px;padding-block:10px;cursor:pointer;font-weight:700}
@@ -86,7 +88,7 @@ summary{min-height:44px;padding-block:10px;cursor:pointer;font-weight:700}
 <p>O ataque rola um dado por soldado, sem contar o que fica ocupando o território, até 3. A defesa rola um dado por soldado, também até 3. Compara-se o maior com o maior, o segundo com o segundo e assim por diante. Empate é da defesa.</p></details>
 <details id="inst"><summary>Instalar no celular</summary><button class="go" id="ib" hidden>Instalar agora</button>
 <p>No Android, abra no Chrome, toque no menu ⋮ e em "Adicionar à tela inicial". No iPhone, abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Depois de aberto uma vez, funciona sem internet.</p></details>
-<p>Versão 1.001</p></section>
+<p class="ver">Versão 1.002</p></section>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='dados-de-batalha';
