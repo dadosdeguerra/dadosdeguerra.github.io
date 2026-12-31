@@ -82,6 +82,7 @@ label{display:flex;justify-content:space-between;align-items:center;gap:12px}
 </div></main>
 <section class="more"><details id="hist"><summary>Rodadas desta batalha</summary><ol id="log"></ol></details>
 <details><summary>Regras usadas</summary>
+<p>Coloque todos os soldados que estão no território, não só os que vão atacar. Exemplo: com 4 soldados no território, um fica ocupando e o app rola 3 dados.</p>
 <p>O ataque rola um dado por soldado, sem contar o que fica ocupando o território, até 3. A defesa rola um dado por soldado. Compara-se o maior com o maior, o segundo com o segundo e assim por diante. Empate é da defesa.</p>
 <label for="mx">Máximo de dados da defesa <select id="mx"><option value="3">3 dados</option><option value="2">2 dados</option></select></label></details>
 <details id="inst"><summary>Instalar no celular</summary><button class="go" id="ib" hidden>Instalar agora</button>
@@ -112,7 +113,7 @@ function draw(){
   $('am').disabled=s.a<=1;$('dm').disabled=s.d<=1;
   if(!busy){
     dice($('da'),L?L.A.length:nA(),L&&L.A,L&&L.D,1);dice($('dd'),L?L.D.length:nD(),L&&L.D,L&&L.A,0);
-    $('msg').textContent=L?loss(L):s.a<2?'Com 1 soldado não dá para atacar':'Coloque os soldados e ataque';
+    $('msg').textContent=L?loss(L):s.a<2?'Com 1 soldado no território não dá para atacar':'Coloque o total de soldados de cada território. O app calcula os dados.';
   }
   $('ia').textContent=end?'':nA()?'rola '+pl(nA(),'dado'):'não pode atacar';
   $('id').textContent=end?'':'rola '+pl(nD(),'dado');
