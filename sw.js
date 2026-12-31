@@ -1,7 +1,7 @@
 // Funciona offline e se atualiza sozinho.
 // Troque a versão a cada publicação: é isso que avisa os celulares.
 // Use o mesmo número em "Versão", no fim do index.html (1.001, 1.002, 1.003...).
-const CACHE = 'batalha-1.004';
+const CACHE = 'batalha-1.005';
 const FILES = [
   './', 'manifest.webmanifest',
   'fontes/barlow-latin-300-normal.woff2',
