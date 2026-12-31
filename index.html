@@ -16,7 +16,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--ink);color:var(--pap);font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip}
 [hidden]{display:none!important}
-button,input,select{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:10px;min-height:48px;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -60,8 +60,6 @@ h1{font-size:24px}
 .more ol{padding:0;margin:0;list-style:none}
 .more li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #4a3c35;font-variant-numeric:tabular-nums}
 summary{min-height:44px;padding-block:10px;cursor:pointer;font-weight:700}
-select{background:#4a3c35;border:0;border-radius:8px;min-height:44px;padding:0 10px}
-label{display:flex;justify-content:space-between;align-items:center;gap:12px}
 @media(min-width:800px){.side,.def{flex-direction:row;justify-content:space-evenly;gap:32px}}
 @media(prefers-reduced-motion:reduce){.roll .die{animation:none!important}.die{transition:none}}
 </style></head><body>
@@ -83,18 +81,17 @@ label{display:flex;justify-content:space-between;align-items:center;gap:12px}
 <section class="more"><details id="hist"><summary>Rodadas desta batalha</summary><ol id="log"></ol></details>
 <details><summary>Regras usadas</summary>
 <p>Coloque todos os soldados que estão no território, não só os que vão atacar. Exemplo: com 4 soldados no território, um fica ocupando e o ataque rola 3 dados.</p>
-<p>O ataque rola um dado por soldado, sem contar o que fica ocupando o território, até 3. A defesa rola um dado por soldado. Compara-se o maior com o maior, o segundo com o segundo e assim por diante. Empate é da defesa.</p>
-<label for="mx">Máximo de dados da defesa <select id="mx"><option value="3">3 dados</option><option value="2">2 dados</option></select></label></details>
+<p>O ataque rola um dado por soldado, sem contar o que fica ocupando o território, até 3. A defesa rola um dado por soldado, também até 3. Compara-se o maior com o maior, o segundo com o segundo e assim por diante. Empate é da defesa.</p></details>
 <details id="inst"><summary>Instalar no celular</summary><button class="go" id="ib" hidden>Instalar agora</button>
 <p>No Android, abra no Chrome, toque no menu ⋮ e em "Adicionar à tela inicial". No iPhone, abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Depois de aberto uma vez, funciona sem internet.</p></details></section>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='dados-de-batalha';
-const fresh=mx=>({a:3,d:1,mx,phase:'set',log:[]});
-let s=fresh(3),busy=false,auto=false,tick=0;
+const fresh=()=>({a:3,d:1,phase:'set',log:[]});
+let s=fresh(),busy=false,auto=false,tick=0;
 const die=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>251);return b[0]%6+1};
 const roll=n=>Array.from({length:n},die).sort((x,y)=>y-x);
-const nA=()=>Math.max(0,Math.min(3,s.a-1)),nD=()=>Math.min(s.mx,s.d);
+const nA=()=>Math.max(0,Math.min(3,s.a-1)),nD=()=>Math.min(3,s.d);
 const compare=(A,D)=>{let la=0,ld=0;for(let i=0;i<Math.min(A.length,D.length);i++)A[i]>D[i]?ld++:la++;return{la,ld}};
 const pl=(n,w)=>n+' '+w+(n===1?'':'s');
 const ON={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -150,9 +147,8 @@ $('go').onclick=attack;
 $('auto').onclick=async()=>{auto=true;draw();const t=++tick;while(auto&&t===tick&&s.phase!=='end'){await attack();if(auto)await wait(750)}};
 $('stop').onclick=()=>{auto=false;tick++;if(busy){s.quit=true;return}s.phase='end';save();draw();$('end').scrollIntoView({block:'nearest'})};
 // Após conquistar, segue para outro território com os soldados que sobraram.
-$('back').onclick=()=>{if(s.d)s.phase='war';else s={...fresh(s.mx),a:s.a};save();draw();scrollTo(0,0)};
-$('new').onclick=()=>{s=fresh(s.mx);save();draw();scrollTo(0,0)};
-$('mx').onchange=e=>{s.mx=+e.target.value;save();draw()};
+$('back').onclick=()=>{if(s.d)s.phase='war';else s={...fresh(),a:s.a};save();draw();scrollTo(0,0)};
+$('new').onclick=()=>{s=fresh();save();draw();scrollTo(0,0)};
 for(const k of['a','d']){
   const put=v=>{s[k]=Math.max(1,Math.min(999,v));save();draw()};
   $(k).onfocus=e=>e.target.select();
@@ -167,7 +163,7 @@ for(const k of['a','d']){
   }
 }
 const start=()=>{let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(o&&Array.isArray(o.log)){s={...fresh(3),...o};delete s.quit}$('mx').value=s.mx;draw()};
+  if(o&&Array.isArray(o.log)){s={...fresh(),...o};delete s.quit}draw()};
 start();
 let ask;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ib').hidden=false});
