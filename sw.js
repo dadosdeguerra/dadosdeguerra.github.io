@@ -1,6 +1,6 @@
 // Abre do cache (rápido e offline) e atualiza em segundo plano.
 // Se mudar a lista de arquivos, troque a versão.
-const CACHE = 'batalha-v3';
+const CACHE = 'batalha-v4';
 const FILES = [
   './', 'manifest.webmanifest',
   'fontes/barlow-latin-500-normal.woff2', 'fontes/barlow-latin-700-normal.woff2',

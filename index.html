@@ -77,7 +77,7 @@ label{display:flex;justify-content:space-between;align-items:center;gap:12px}
 <div class="row" id="play"><button class="go" id="go">Atacar</button><button class="alt" id="auto">Até o fim</button><button class="alt" id="stop">Parar</button></div>
 <div id="end" hidden><h2 id="et"></h2><p id="ep"></p>
 <div class="pieces"><div><span id="l1"></span><span class="n" id="p1"></span></div><div id="box2" class="y"><span id="l2"></span><span class="n" id="p2"></span></div></div>
-<div class="row"><button class="alt" id="back">Voltar a atacar</button><button class="go" id="new">Nova batalha</button></div></div>
+<div class="row"><button class="alt" id="back">Continuar atacando</button><button class="go" id="new">Nova batalha</button></div></div>
 </div></main>
 <section class="more"><details id="hist"><summary>Rodadas desta batalha</summary><ol id="log"></ol></details>
 <details><summary>Regras usadas</summary>
@@ -124,7 +124,7 @@ function draw(){
     $('ep').textContent=`Perdas: ataque ${la}, defesa ${ld}.`+(won?'':' Deixe estas peças no tabuleiro:');
     $('l1').textContent=won?'Sobraram no ataque':'Ataque';$('l2').textContent='Defesa';
     $('p1').textContent=s.a;$('p2').textContent=s.d;
-    $('box2').hidden=won;$('box2').parentNode.classList.toggle('one',won);$('back').hidden=won||s.a<2;
+    $('box2').hidden=won;$('box2').parentNode.classList.toggle('one',won);$('back').hidden=s.a<2;
   }
   $('hist').hidden=!s.log.length;
   $('log').innerHTML=s.log.map((l,i)=>`<li><span>${i+1}. Ataque ${l.A.join(' ')} contra defesa ${l.D.join(' ')}</span><b>${loss(l)}</b></li>`).reverse().join('');
@@ -147,7 +147,8 @@ async function attack(){
 $('go').onclick=attack;
 $('auto').onclick=async()=>{auto=true;draw();const t=++tick;while(auto&&t===tick&&s.phase!=='end'){await attack();if(auto)await wait(750)}};
 $('stop').onclick=()=>{auto=false;tick++;if(busy){s.quit=true;return}s.phase='end';save();draw();$('end').scrollIntoView({block:'nearest'})};
-$('back').onclick=()=>{s.phase='war';save();draw()};
+// Após conquistar, segue para outro território com os soldados que sobraram.
+$('back').onclick=()=>{if(s.d)s.phase='war';else s={...fresh(s.mx),a:s.a};save();draw();scrollTo(0,0)};
 $('new').onclick=()=>{s=fresh(s.mx);save();draw();scrollTo(0,0)};
 $('mx').onchange=e=>{s.mx=+e.target.value;save();draw()};
 for(const k of['a','d']){
