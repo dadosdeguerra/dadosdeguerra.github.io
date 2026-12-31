@@ -101,7 +101,7 @@ summary{min-height:44px;padding-block:10px;cursor:pointer;font-weight:700}
 <p>O ataque rola um dado por soldado, sem contar o que fica ocupando o território, até 3. A defesa rola um dado por soldado, também até 3. Compara-se o maior com o maior, o segundo com o segundo e assim por diante. Empate é da defesa.</p></details>
 <details id="inst"><summary>Instalar no celular</summary><button class="go" id="ib" hidden>Instalar agora</button>
 <p>No Android, abra no Chrome, toque no menu ⋮ e em "Adicionar à tela inicial". No iPhone, abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Depois de aberto uma vez, funciona sem internet.</p></details>
-<p class="ver">Versão 1.006</p></section>
+<p class="ver">Versão 1.007</p></section>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='dados-de-batalha';
@@ -153,7 +153,7 @@ async function attack(){
   const A=roll(nA()),D=roll(nD()),fast=auto,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   $('msg').textContent='Rolando...';draw();
   document.body.classList.add('roll');
-  for(let i=0;i<(calm?1:fast?4:7);i++){dice($('da'),A.length,A.map(die));dice($('dd'),D.length,D.map(die));await wait(70)}
+  for(let i=0;i<(calm?1:fast?4:7);i++){dice($('da'),A.length,A.map(die));dice($('dd'),D.length,D.map(die));await wait(fast?56:70)}
   document.body.classList.remove('roll');
   const r=compare(A,D);s.a-=r.la;s.d-=r.ld;s.log.push({A,D,...r});
   busy=false;
@@ -162,7 +162,7 @@ async function attack(){
   if(s.phase==='end')$('end').scrollIntoView({block:'nearest'});
 }
 $('go').onclick=attack;
-$('auto').onclick=async()=>{auto=true;draw();const t=++tick;while(auto&&t===tick&&s.phase!=='end'){await attack();if(auto)await wait(750)}};
+$('auto').onclick=async()=>{auto=true;draw();const t=++tick;while(auto&&t===tick&&s.phase!=='end'){await attack();if(auto)await wait(600)}};
 $('stop').onclick=()=>{auto=false;tick++;if(busy){s.quit=true;return}s.phase='end';save();draw();$('end').scrollIntoView({block:'nearest'})};
 // Após conquistar, segue para outro território com os soldados que sobraram.
 $('back').onclick=()=>{if(s.d)s.phase='war';else s={...fresh(),a:s.a};save();draw();scrollTo(0,0)};
