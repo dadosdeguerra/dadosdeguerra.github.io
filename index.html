@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Dados de Guerra</title>
+<meta name="description" content="Role os dados das batalhas do seu jogo de estratégia de tabuleiro. Informe os soldados de cada lado e o app desconta as perdas.">
+<meta name="theme-color" content="#1c1512">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fontes/barlow-latin-500-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fontes/barlow-latin-700-normal.woff2)}
+@font-face{font-family:"Saira Stencil One";font-display:swap;src:url(fontes/saira-stencil-one-latin-400-normal.woff2)}
+:root{color-scheme:dark;--red:#a50f26;--yel:#f5b800;--ink:#1c1512;--pap:#fff6e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--pap);font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:48px;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.def :focus-visible{outline-color:var(--ink)}
+main{min-height:100%;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 16px}
+h1,.n,h2{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400;margin:0;line-height:1.05}
+h1{font-size:24px}
+.side{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:14px 16px}
+.atk{background:var(--red)}
+.def{background:var(--yel);color:var(--ink);flex-direction:column-reverse}
+.who{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:400px}
+.who p{margin:0;line-height:1.25}.who b{display:block;font-size:22px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:48px;font-size:30px;line-height:1;background:#0003;user-select:none;-webkit-user-select:none}
+.n{width:92px;font-size:56px;text-align:center;background:none;border:0;padding:0;border-radius:8px}
+.n:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.dice{display:grid;grid-template-columns:repeat(3,76px);gap:20px;min-height:76px}
+.die{width:76px;height:76px;border-radius:16px;padding:12px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;transition:opacity .2s,transform .2s;box-shadow:inset 0 3px 0 #fff6,inset 0 -6px 0 #0003,0 5px 0 #0004}
+.atk .die{background:#ec3a4c}.def .die{background:#ffe88a}
+.die i{width:13px;height:13px;border-radius:50%;background:currentColor;visibility:hidden}
+.die i.on{visibility:visible}
+.die.lose{opacity:.35;transform:scale(.86)}.die.extra{opacity:.6;transform:scale(.72)}
+.die.off{background:none!important;box-shadow:none;border:2px dashed currentColor;opacity:.3}
+.roll .die:not(.off){animation:r .24s linear infinite}
+@keyframes r{25%{transform:translate(4px,-7px) rotate(9deg)}75%{transform:translate(-4px,4px) rotate(-9deg)}}
+#ib{width:100%;font-weight:700}
+#msg{margin:0;padding:10px 16px;text-align:center;font-weight:700;font-size:18px;min-height:46px}
+.act{padding:14px 16px 18px;width:100%;max-width:520px;margin:auto}
+.row{display:flex;gap:10px}.row button{flex:1;font-weight:700;font-size:18px;min-height:58px}
+.go{background:var(--pap);color:var(--ink)}.alt{background:#4a3c35;color:var(--pap)}
+#end h2{font-size:30px;text-align:center}
+#end p{margin:8px 0 12px;text-align:center}
+.pieces{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;text-align:center}
+.pieces div{background:var(--red);border-radius:10px;padding:10px}
+.pieces div.y{background:var(--yel);color:var(--ink)}
+.pieces .n{display:block;width:auto;font-size:44px}
+#mv{display:flex;gap:10px;margin-bottom:12px}#mv button{flex:1;background:#4a3c35;font-weight:700}
+#mv button[aria-pressed=true]{background:var(--pap);color:var(--ink)}
+.more{padding:8px 16px 32px;max-width:520px;width:100%;margin:0 auto}
+.more ol{padding:0;margin:0;list-style:none}
+.more li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #4a3c35;font-variant-numeric:tabular-nums}
+summary{min-height:44px;padding-block:10px;cursor:pointer;font-weight:700}
+select{background:#4a3c35;border:0;border-radius:8px;min-height:44px;padding:0 10px}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(min-width:800px){.side,.def{flex-direction:row;justify-content:space-evenly;gap:32px}}
+@media(prefers-reduced-motion:reduce){.roll .die{animation:none!important}.die{transition:none}}
+</style></head><body>
+<main>
+<header><h1>Dados de Guerra</h1><span id="rd"></span></header>
+<section class="side atk" aria-label="Ataque">
+<div class="who"><p><b>Ataque</b><span id="ia"></span></p><div class="step"><button id="am" aria-label="Menos um no ataque">−</button><input class="n" id="a" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Soldados no território que ataca"><button id="ap" aria-label="Mais um no ataque">+</button></div></div>
+<div class="dice" id="da"></div></section>
+<p id="msg" role="status"></p>
+<section class="side def" aria-label="Defesa">
+<div class="who"><p><b>Defesa</b><span id="id"></span></p><div class="step"><button id="dm" aria-label="Menos um na defesa">−</button><input class="n" id="d" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Soldados no território que defende"><button id="dp" aria-label="Mais um na defesa">+</button></div></div>
+<div class="dice" id="dd"></div></section>
+<div class="act">
+<div class="row" id="play"><button class="go" id="go">Atacar</button><button class="alt" id="auto">Até o fim</button><button class="alt" id="stop">Parar</button></div>
+<div id="end" hidden><h2 id="et"></h2><p id="ep"></p><div id="mv" role="group" aria-label="Soldados que avançam"></div>
+<div class="pieces"><div><span id="l1"></span><span class="n" id="p1"></span></div><div id="box2"><span id="l2"></span><span class="n" id="p2"></span></div></div>
+<div class="row"><button class="alt" id="back">Voltar a atacar</button><button class="go" id="new">Nova batalha</button></div></div>
+</div></main>
+<section class="more"><details id="hist"><summary>Rodadas desta batalha</summary><ol id="log"></ol></details>
+<details><summary>Regras usadas</summary>
+<p>O ataque rola um dado por soldado, sem contar o que fica ocupando o território, até 3. A defesa rola um dado por soldado. Compara-se o maior com o maior, o segundo com o segundo e assim por diante. Empate é da defesa. Ao conquistar, avançam de 1 até o número de dados do último ataque, sempre deixando um soldado para trás.</p>
+<label for="mx">Máximo de dados da defesa <select id="mx"><option value="3">3 dados</option><option value="2">2 dados</option></select></label></details>
+<details id="inst"><summary>Instalar no celular</summary><button class="go" id="ib" hidden>Instalar agora</button>
+<p>No Android, abra no Chrome, toque no menu ⋮ e em "Adicionar à tela inicial". No iPhone, abra no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Depois de aberto uma vez, funciona sem internet.</p></details></section>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='dados-de-batalha';
+const fresh=mx=>({a:3,d:1,mx,phase:'set',log:[],mv:1});
+let s=fresh(3),busy=false,auto=false,tick=0;
+const die=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>251);return b[0]%6+1};
+const roll=n=>Array.from({length:n},die).sort((x,y)=>y-x);
+const nA=()=>Math.max(0,Math.min(3,s.a-1)),nD=()=>Math.min(s.mx,s.d);
+const compare=(A,D)=>{let la=0,ld=0;for(let i=0;i<Math.min(A.length,D.length);i++)A[i]>D[i]?ld++:la++;return{la,ld}};
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const ON={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+function dice(el,n,v,other,atk){
+  el.innerHTML=[0,1,2].map(i=>{
+    if(i>=n)return'<div class="die off"></div>';
+    const x=v&&v[i];let c='';
+    if(other&&x)c=i>=other.length?'extra':(atk?x>other[i]:x>=other[i])?'':'lose';
+    return`<div class="die ${c}"${x?` role="img" aria-label="${x}"`:''}>${[0,1,2,3,4,5,6,7,8].map(k=>`<i class="${x&&ON[x].includes(k)?'on':''}"></i>`).join('')}</div>`}).join('');
+}
+const loss=l=>l.la&&l.ld?`Ataque perde ${l.la}, defesa perde ${l.ld}`:l.la?`Ataque perde ${l.la}`:`Defesa perde ${l.ld}`;
+function draw(){
+  const L=s.log.at(-1),set=s.phase==='set',end=s.phase==='end',won=s.d===0;
+  for(const k of['a','d']){if(document.activeElement!==$(k)||!set)$(k).value=s[k];$(k).disabled=!set;$(k+'m').hidden=$(k+'p').hidden=!set}
+  $('am').disabled=s.a<=1;$('dm').disabled=s.d<=1;
+  if(!busy){
+    dice($('da'),L?L.A.length:nA(),L&&L.A,L&&L.D,1);dice($('dd'),L?L.D.length:nD(),L&&L.D,L&&L.A,0);
+    $('msg').textContent=L?loss(L):s.a<2?'Com 1 soldado não dá para atacar':'Coloque os soldados e ataque';
+  }
+  $('ia').textContent=end?'':nA()?'rola '+pl(nA(),'dado'):'não pode atacar';
+  $('id').textContent=end?'':'rola '+pl(nD(),'dado');
+  $('rd').textContent=s.log.length?'Rodada '+s.log.length:'';
+  $('play').hidden=end;$('end').hidden=!end;
+  $('go').disabled=s.a<2||busy||auto;$('auto').disabled=s.a<2||auto;$('stop').disabled=set;
+  if(end){
+    const la=s.log.reduce((t,l)=>t+l.la,0),ld=s.log.reduce((t,l)=>t+l.ld,0),max=won?Math.min(L.A.length,s.a-1):0;
+    $('et').textContent=won?'Território conquistado':s.a<2?'Ataque sem tropas':'Ataque encerrado';
+    $('ep').textContent=`Perdas: ataque ${la}, defesa ${ld}.`+(won?(max>1?' Quantos soldados avançam?':' Avança 1 soldado.'):' Deixe estas peças no tabuleiro:');
+    $('mv').hidden=max<2;
+    $('mv').innerHTML=Array.from({length:max},(_,i)=>`<button data-m="${i+1}" aria-pressed="${s.mv===i+1}">${i+1}</button>`).join('');
+    $('l1').textContent=won?'Origem':'Ataque';$('l2').textContent=won?'Conquistado':'Defesa';
+    $('p1').textContent=won?s.a-s.mv:s.a;$('p2').textContent=won?s.mv:s.d;
+    $('box2').className=won?'':'y';$('back').hidden=won||s.a<2;
+  }
+  $('hist').hidden=!s.log.length;
+  $('log').innerHTML=s.log.map((l,i)=>`<li><span>${i+1}. Ataque ${l.A.join(' ')} contra defesa ${l.D.join(' ')}</span><b>${loss(l)}</b></li>`).reverse().join('');
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function attack(){
+  if(busy||s.phase==='end'||s.a<2||s.d<1)return;
+  busy=true;s.phase='war';
+  const A=roll(nA()),D=roll(nD()),fast=auto,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  $('msg').textContent='Rolando...';draw();
+  document.body.classList.add('roll');
+  for(let i=0;i<(calm?1:fast?4:7);i++){dice($('da'),A.length,A.map(die));dice($('dd'),D.length,D.map(die));await wait(70)}
+  document.body.classList.remove('roll');
+  const r=compare(A,D);s.a-=r.la;s.d-=r.ld;s.log.push({A,D,...r});
+  busy=false;
+  if(!s.d||s.a<2||s.quit){s.phase='end';s.mv=s.d?1:Math.min(A.length,s.a-1);auto=false}
+  delete s.quit;save();draw();
+  if(s.phase==='end')$('end').scrollIntoView({block:'nearest'});
+}
+$('go').onclick=attack;
+$('auto').onclick=async()=>{auto=true;draw();const t=++tick;while(auto&&t===tick&&s.phase!=='end'){await attack();if(auto)await wait(750)}};
+$('stop').onclick=()=>{auto=false;tick++;if(busy){s.quit=true;return}s.phase='end';save();draw();$('end').scrollIntoView({block:'nearest'})};
+$('back').onclick=()=>{s.phase='war';save();draw()};
+$('new').onclick=()=>{s=fresh(s.mx);save();draw();scrollTo(0,0)};
+$('mv').onclick=e=>{const m=+e.target.dataset.m;if(m){s.mv=m;save();draw()}};
+$('mx').onchange=e=>{s.mx=+e.target.value;save();draw()};
+for(const k of['a','d']){
+  const put=v=>{s[k]=Math.max(1,Math.min(999,v));save();draw()};
+  $(k).onfocus=e=>e.target.select();
+  $(k).oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'');if(+e.target.value)put(+e.target.value)};
+  $(k).onblur=()=>{$(k).value=s[k]};
+  $(k).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+  for(const[b,q]of[['m',-1],['p',1]]){
+    let h,held;const el=$(k+b),off=()=>{clearTimeout(h)};
+    el.onpointerdown=()=>{held=false;const f=()=>{held=true;put(s[k]+q);h=setTimeout(f,90)};h=setTimeout(f,450)};
+    el.onpointerup=el.onpointerleave=el.onpointercancel=off;el.oncontextmenu=e=>e.preventDefault();
+    el.onclick=()=>{if(!held)put(s[k]+q);held=false};
+  }
+}
+const start=()=>{let o;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o&&Array.isArray(o.log)){s={...fresh(3),...o};delete s.quit}$('mx').value=s.mx;draw()};
+start();
+let ask;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ib').hidden=false});
+$('ib').onclick=()=>{ask?.prompt();ask=null;$('ib').hidden=true};
+if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('inst').hidden=true;
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+</script></body></html>
