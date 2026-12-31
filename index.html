@@ -61,6 +61,8 @@ h1{font-size:24px}
 .more li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #4a3c35;font-variant-numeric:tabular-nums}
 summary{min-height:44px;padding-block:10px;cursor:pointer;font-weight:700}
 @media(min-width:800px){.side,.def{flex-direction:row;justify-content:space-evenly;gap:32px}}
+/* No iPhone instalado, o sistema borra o topo da página: desce o título. */
+@supports(-webkit-touch-callout:none){@media(display-mode:standalone){header{padding-top:30px}}}
 @media(prefers-reduced-motion:reduce){.roll .die{animation:none!important}.die{transition:none}}
 </style></head><body>
 <main>

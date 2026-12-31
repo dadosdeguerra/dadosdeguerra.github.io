@@ -1,6 +1,6 @@
 // Funciona offline e se atualiza sozinho.
 // Troque a versão a cada publicação: é isso que avisa os celulares.
-const CACHE = 'batalha-v10';
+const CACHE = 'batalha-v11';
 const FILES = [
   './', 'manifest.webmanifest',
   'fontes/barlow-latin-500-normal.woff2', 'fontes/barlow-latin-700-normal.woff2',
