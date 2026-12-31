@@ -1,6 +1,6 @@
-// Abre do cache (rápido e offline) e atualiza em segundo plano.
-// Se mudar a lista de arquivos, troque a versão.
-const CACHE = 'batalha-v9';
+// Funciona offline e se atualiza sozinho.
+// Troque a versão a cada publicação: é isso que avisa os celulares.
+const CACHE = 'batalha-v10';
 const FILES = [
   './', 'manifest.webmanifest',
   'fontes/barlow-latin-500-normal.woff2', 'fontes/barlow-latin-700-normal.woff2',
@@ -8,7 +8,7 @@ const FILES = [
   'icones/icone-192.png', 'icones/icone-512.png', 'icones/apple-180.png',
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -17,11 +17,20 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  const key = e.request.mode === 'navigate' ? './' : e.request;
-  const fresh = fetch(e.request).then(async r => {
-    if (r.ok) await (await caches.open(CACHE)).put(key, r.clone());
+  if (e.request.mode !== 'navigate') {
+    e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
+    return;
+  }
+  // Página: tenta a rede sem cache; se falhar ou passar de 2,5 s, usa a cópia guardada.
+  const fresh = fetch(e.request.url, {cache: 'no-store'}).then(async r => {
+    if (!r.ok) throw new Error(r.status);
+    await (await caches.open(CACHE)).put('./', r.clone());
     return r;
   });
+  const saved = () => caches.match('./');
   e.waitUntil(fresh.catch(() => {}));
-  e.respondWith(caches.match(key).then(hit => hit || fresh));
+  e.respondWith(Promise.race([
+    fresh.catch(async () => (await saved()) || fetch(e.request)),
+    new Promise(r => setTimeout(r, 2500)).then(async () => (await saved()) || fresh),
+  ]));
 });

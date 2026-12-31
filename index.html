@@ -169,6 +169,16 @@ let ask;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ib').hidden=false});
 $('ib').onclick=()=>{ask?.prompt();ask=null;$('ib').hidden=true};
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('inst').hidden=true;
-navigator.serviceWorker?.register('sw.js').catch(()=>{});
+// Procura versão nova ao abrir e ao voltar para o app; recarrega sem perder a batalha.
+const sw=navigator.serviceWorker;
+if(sw){
+  sw.register('sw.js').then(g=>{
+    const look=()=>{if(!document.hidden)g.update().catch(()=>{})};
+    addEventListener('visibilitychange',look);addEventListener('pageshow',look);
+  }).catch(()=>{});
+  let had=!!sw.controller;
+  const reload=()=>busy||auto?setTimeout(reload,500):location.reload();
+  sw.addEventListener('controllerchange',()=>{if(had)reload();had=true});
+}
 }
 </script></body></html>
